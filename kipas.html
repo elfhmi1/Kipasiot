@@ -1,0 +1,922 @@
+<!-- ... existing code ... -->
+    <title>Proyek IoT - Kipas Angin Otomatis & Pintar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            900: '#134e4a',
+                        },
+                        cyber: {
+                            bg: '#0f172a',
+                            card: '#1e293b',
+                            accent: '#06b6d4',
+                            glow: '#3b82f6'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 3s linear infinite',
+                        'spin-fast': 'spin 0.5s linear infinite',
+                        'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { opacity: '0.4' },
+                            '50%': { opacity: '0.8' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Styling & Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0d9488;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-teal-500 selection:text-white">
+
+    <!-- NAVBAR MELAYANG -->
+    <header class="fixed top-0 left-0 right-0 z-50 px-4 py-3">
+        <nav class="max-w-7xl mx-auto glass-card rounded-2xl px-5 py-3 flex items-center justify-between shadow-2xl">
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-cyan-500 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-teal-500/30 group-hover:rotate-180 transition-transform duration-500">
+                    <i class="fa-solid fa-fan"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-teal-400 to-cyan-300 bg-clip-text text-transparent">ESP32 SmartFan</span>
+                    <span class="block text-[10px] text-slate-400 -mt-1 font-mono">WiFi Web Server & Relay 5V</span>
+                </div>
+            </a>
+
+            <!-- Menu Desktop -->
+            <div class="hidden lg:flex items-center space-x-1 text-sm font-medium text-slate-300">
+                <a href="#deskripsi" class="px-3 py-2 rounded-lg hover:text-teal-400 hover:bg-slate-800/60 transition">1. Deskripsi</a>
+                <a href="#prinsip" class="px-3 py-2 rounded-lg hover:text-teal-400 hover:bg-slate-800/60 transition">2. Prinsip Kerja</a>
+                <a href="#komponen" class="px-3 py-2 rounded-lg hover:text-teal-400 hover:bg-slate-800/60 transition">3. Alat & Bahan</a>
+                <a href="#langkah" class="px-3 py-2 rounded-lg hover:text-teal-400 hover:bg-slate-800/60 transition">4. Langkah Kerja</a>
+                <a href="#wiring" class="px-3 py-2 rounded-lg hover:text-teal-400 hover:bg-slate-800/60 transition">5. Wiring</a>
+                <a href="#kode" class="px-3 py-2 rounded-lg hover:text-teal-400 hover:bg-slate-800/60 transition">6. Kode</a>
+                <a href="#tim" class="px-3 py-2 rounded-lg hover:text-teal-400 hover:bg-slate-800/60 transition">7. Anggota</a>
+                <a href="#hasil" class="px-3 py-2 rounded-lg hover:text-teal-400 hover:bg-slate-800/60 transition">8. Hasil</a>
+            </div>
+
+            <!-- Tombol Simulasi Status / Mobile Menu Toggle -->
+            <div class="flex items-center gap-3">
+                <a href="#simulasi" class="hidden sm:flex items-center gap-2 bg-teal-500 hover:bg-teal-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold transition shadow-lg shadow-teal-500/20">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Web Controller
+                </a>
+                <button id="mobile-menu-btn" class="lg:hidden text-slate-300 hover:text-white p-2">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden lg:hidden max-w-7xl mx-auto mt-2 glass-card rounded-2xl p-4 flex flex-col gap-2 text-sm text-slate-300 shadow-xl">
+            <a href="#deskripsi" class="p-2 hover:bg-slate-800 rounded-lg">1. Deskripsi Projek</a>
+            <a href="#prinsip" class="p-2 hover:bg-slate-800 rounded-lg">2. Prinsip Kerja</a>
+            <a href="#komponen" class="p-2 hover:bg-slate-800 rounded-lg">3. Alat & Bahan</a>
+            <a href="#langkah" class="p-2 hover:bg-slate-800 rounded-lg">4. Langkah Kerja</a>
+            <a href="#wiring" class="p-2 hover:bg-slate-800 rounded-lg">5. Wiring Diagram</a>
+            <a href="#kode" class="p-2 hover:bg-slate-800 rounded-lg">6. Kode Program ESP32</a>
+            <a href="#tim" class="p-2 hover:bg-slate-800 rounded-lg">7. Anggota Kelompok</a>
+            <a href="#hasil" class="p-2 hover:bg-slate-800 rounded-lg">8. Hasil & Dokumentasi</a>
+        </div>
+    </header>
+
+    <!-- HERO / SIMULATOR INTERAKTIF CONTROL SMARTPHONE -->
+    <section id="simulasi" class="pt-28 pb-16 px-4 relative overflow-hidden">
+        <!-- Background Lighting Glows -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/3 right-10 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Left Info -->
+            <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-teal-500/30 bg-teal-500/10 text-teal-300 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+                    Kontrol Manual via WiFi Web Server ESP32
+                </div>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                    Kipas Angin Pintar <br>
+                    <span class="bg-gradient-to-r from-teal-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent">ESP32 & Modul Relay 5V</span>
+                </h1>
+                <p class="text-slate-400 text-base sm:text-lg leading-relaxed">
+                    Dokumentasi lengkap perancangan sistem saklar kipas nirkabel tanpa sensor. ESP32 memancar Access Point Hotspot, memungkinkan HP mengontrol status Relay 5V secara cepat via halaman Web Server lokal.
+                </p>
+                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                    <a href="#deskripsi" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 text-slate-950 font-bold hover:shadow-lg hover:shadow-teal-500/25 transition">
+                        Lihat Dokumentasi <i class="fa-solid fa-arrow-down ml-2"></i>
+                    </a>
+                    <a href="#kode" class="px-6 py-3.5 rounded-xl glass-card text-slate-200 hover:text-white hover:bg-slate-800 transition font-semibold">
+                        <i class="fa-solid fa-code text-teal-400 mr-2"></i> Source Code ESP32
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Interactive Phone & Fan Visualizer -->
+            <div class="lg:col-span-6">
+                <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl relative border border-slate-800">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                        <div class="flex items-center gap-2 font-mono text-xs text-slate-300">
+                            <i class="fa-solid fa-wifi text-teal-400 animate-pulse"></i>
+                            <span>SSID: <strong class="text-teal-300">Kipas-ESP32-AP</strong></span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">IP: 192.168.4.1</span>
+                    </div>
+
+                    <!-- Fan Visual & Mockup Smartphone Side by Side -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 my-6 items-center">
+                        <!-- Visual Fan Hardware -->
+                        <div class="flex flex-col items-center justify-center p-6 bg-slate-900/90 rounded-2xl border border-slate-800 relative">
+                            <span class="absolute top-3 left-3 text-[10px] font-mono text-slate-500">HARDWARE LOAD</span>
+                            <div class="w-32 h-32 flex items-center justify-center my-2">
+                                <i id="fan-icon" class="fa-solid fa-fan text-7xl text-slate-700 transition-all duration-300"></i>
+                            </div>
+                            <div id="fan-status-text" class="font-mono text-xs font-bold text-slate-400 uppercase tracking-widest">KIPAS: MATI (OFF)</div>
+                            <div id="relay-indicator" class="text-[11px] font-mono text-slate-500 mt-1">Relay 5V: Standby (HIGH)</div>
+                        </div>
+
+                        <!-- Mockup Web Server Interface on Phone Screen -->
+                        <div class="bg-slate-950 p-4 rounded-2xl border-2 border-slate-800 shadow-inner flex flex-col justify-between space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                                <span class="text-[10px] font-mono text-slate-400"><i class="fa-solid fa-globe text-cyan-400 mr-1"></i> http://192.168.4.1</span>
+                                <i class="fa-solid fa-battery-three-quarters text-xs text-slate-400"></i>
+                            </div>
+
+                            <div class="text-center py-2">
+                                <h4 class="text-xs font-extrabold text-slate-200">ESP32 WEB CONTROLLER</h4>
+                                <p class="text-[10px] text-slate-400 mt-0.5">Kendali Saklar Kipas Manual</p>
+                            </div>
+
+                            <!-- Phone Switch Buttons -->
+                            <div class="space-y-2">
+                                <button id="phone-btn-on" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-teal-500 hover:text-slate-950 text-slate-300 font-mono text-xs font-bold transition flex items-center justify-center gap-2 border border-slate-700">
+                                    <i class="fa-solid fa-power-off"></i> NYALAKAN KIPAS (ON)
+                                </button>
+                                <button id="phone-btn-off" class="w-full py-2.5 rounded-xl bg-red-500/20 text-red-400 font-mono text-xs font-bold transition flex items-center justify-center gap-2 border border-red-500/40">
+                                    <i class="fa-solid fa-circle-stop"></i> MATIKAN KIPAS (OFF)
+                                </button>
+                            </div>
+                            <div class="text-[9px] text-slate-500 text-center font-mono">Respon Saklar via WiFi HTTP Route</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 py-12 space-y-24">
+
+        <!-- 1. DESKRIPSI TENTANG PROJEK -->
+        <section id="deskripsi" class="scroll-mt-28">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 font-mono font-bold text-lg">01</span>
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Deskripsi Tentang Projek</h2>
+                    <p class="text-slate-400 text-sm">Latar belakang, tujuan pembuatan, dan gambaran umum sistem</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-card rounded-2xl p-6 border border-slate-800 hover:border-teal-500/40 transition">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-100 mb-2">Latar Belakang</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Saklar kipas manual konvensional mengharuskan pengguna berjalan mendekati saklar dinding. Dengan memanfaatkan fitur WiFi bawaan mikrokontroler ESP32, saklar dapat dipindahkan ke genggaman smartphone tanpa membutuhkan sensor eksternal.
+                    </p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 border border-slate-800 hover:border-teal-500/40 transition">
+                    <div class="w-12 h-12 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-100 mb-2">Tujuan Projek</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Merancang sistem kendali kipas nirkabel independen berdaya rendah menggunakan ESP32 yang menggerakkan Relay 5V secara cepat via antarmuka Web Server responsif yang dapat diakses oleh HP apa saja.
+                    </p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 border border-slate-800 hover:border-teal-500/40 transition">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-wifi"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-100 mb-2">Kontrol SoftAP WiFi</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        ESP32 memancarkan jaringan WiFi Access Point (SoftAP) sendiri. Ponsel dapat langsung terhubung ke SSID kipas tanpa memerlukan router WiFi rumah maupun koneksi paket data internet.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PRINSIP KERJA -->
+        <section id="prinsip" class="scroll-mt-28">
+            <div class="flex items-center gap-3 mb-8">
+                <span class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 font-mono font-bold text-lg">02</span>
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Prinsip Kerja Sistem</h2>
+                    <p class="text-slate-400 text-sm">Alur komunikasi dari Smartphone ke Relay 5V via ESP32 Web Server</p>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border border-slate-800">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 relative">
+                    <!-- Step 1 -->
+                    <div class="flex flex-col items-center text-center p-4 bg-slate-900/60 rounded-2xl border border-slate-800 relative">
+                        <div class="w-14 h-14 rounded-2xl bg-teal-500/20 text-teal-300 flex items-center justify-center text-2xl font-bold mb-3 shadow-lg">
+                            <i class="fa-solid fa-mobile-button"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-200 text-base mb-1">1. Koneksi WiFi HP</h4>
+                        <p class="text-slate-400 text-xs">Smartphone menghubungkan WiFi ke jaringan Access Point ESP32 (SSID: Kipas-ESP32-AP) dan membuka browser IP 192.168.4.1.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="flex flex-col items-center text-center p-4 bg-slate-900/60 rounded-2xl border border-slate-800 relative">
+                        <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-2xl font-bold mb-3 shadow-lg">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-200 text-base mb-1">2. Request HTTP</h4>
+                        <p class="text-slate-400 text-xs">Saat tombol ON/OFF ditekan pada layar HP, browser memicu HTTP GET request ke endpoint `/on` atau `/off` pada ESP32 Web Server.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="flex flex-col items-center text-center p-4 bg-slate-900/60 rounded-2xl border border-slate-800 relative">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-2xl font-bold mb-3 shadow-lg">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-200 text-base mb-1">3. Trigger GPIO ESP32</h4>
+                        <p class="text-slate-400 text-xs">Microcontroller ESP32 membaca URL route lalu mengubah logika sinyal pin GPIO 23 menjadi LOW (Active LOW) atau HIGH.</p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="flex flex-col items-center text-center p-4 bg-slate-900/60 rounded-2xl border border-slate-800 relative">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-2xl font-bold mb-3 shadow-lg">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-200 text-base mb-1">4. Eksekusi Relay 5V</h4>
+                        <p class="text-slate-400 text-xs">Kumparan elektromagnetik Relay 5V terpicu, memutus atau menyambungkan kontak saklar listrik utama ke Kipas Angin.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ALAT DAN BAHAN YANG DIGUNAKAN -->
+        <section id="komponen" class="scroll-mt-28">
+            <div class="flex items-center gap-3 mb-8">
+                <span class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 font-mono font-bold text-lg">03</span>
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Alat & Bahan yang Digunakan</h2>
+                    <p class="text-slate-400 text-sm">Komponen hardware dan software penyusun sistem</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- ESP32 Board -->
+                <div class="glass-card rounded-2xl p-5 border border-slate-800 hover:border-teal-500/50 transition group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <span class="text-[11px] font-mono px-2 py-1 rounded bg-slate-800 text-slate-300">Utama</span>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-base">ESP32 Dev Board</h3>
+                    <p class="text-slate-400 text-xs mt-1">Mikrokontroler 32-bit Dual-Core dengan modul WiFi & Bluetooth terintegrasi untuk Web Server.</p>
+                </div>
+
+                <!-- Modul Relay 5V -->
+                <div class="glass-card rounded-2xl p-5 border border-slate-800 hover:border-teal-500/50 transition group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-toggle-on"></i>
+                        </div>
+                        <span class="text-[11px] font-mono px-2 py-1 rounded bg-slate-800 text-slate-300">Actuator</span>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-base">Modul Relay 5V (1-Channel)</h3>
+                    <p class="text-slate-400 text-xs mt-1">Saklar isolasi optocoupler tegangan 5V untuk mengendalikan arus listrik utama kipas.</p>
+                </div>
+
+                <!-- Kipas Angin -->
+                <div class="glass-card rounded-2xl p-5 border border-slate-800 hover:border-teal-500/50 transition group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-fan"></i>
+                        </div>
+                        <span class="text-[11px] font-mono px-2 py-1 rounded bg-slate-800 text-slate-300">Beban</span>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-base">Kipas Angin DC / AC</h3>
+                    <p class="text-slate-400 text-xs mt-1">Kipas pendingin yang terhubung secara seri dengan terminal kontak Relay 5V.</p>
+                </div>
+
+                <!-- Smartphone -->
+                <div class="glass-card rounded-2xl p-5 border border-slate-800 hover:border-teal-500/50 transition group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                        <span class="text-[11px] font-mono px-2 py-1 rounded bg-slate-800 text-slate-300">Pengendali</span>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-base">Smartphone / Laptop</h3>
+                    <p class="text-slate-400 text-xs mt-1">Perangkat klien pengendali untuk membuka Web Server ESP32 via Browser Internet.</p>
+                </div>
+
+                <!-- Power Supply 5V -->
+                <div class="glass-card rounded-2xl p-5 border border-slate-800 hover:border-teal-500/50 transition group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-plug"></i>
+                        </div>
+                        <span class="text-[11px] font-mono px-2 py-1 rounded bg-slate-800 text-slate-300">Catu Daya</span>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-base">Power Supply / Adaptor 5V</h3>
+                    <p class="text-slate-400 text-xs mt-1">Memberikan suplai tegangan 5V yang stabil untuk ESP32 (pin VIN) dan VCC Relay 5V.</p>
+                </div>
+
+                <!-- Kabel Jumper & Breadboard -->
+                <div class="glass-card rounded-2xl p-5 border border-slate-800 hover:border-teal-500/50 transition group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            <i class="fa-solid fa-network-wired"></i>
+                        </div>
+                        <span class="text-[11px] font-mono px-2 py-1 rounded bg-slate-800 text-slate-300">Kabel</span>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-base">Kabel Jumper & Breadboard</h3>
+                    <p class="text-slate-400 text-xs mt-1">Menghubungkan pin GPIO 23, VCC 5V, dan GND ESP32 ke modul Relay 5V.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. LANGKAH KERJANYA -->
+        <section id="langkah" class="scroll-mt-28">
+            <div class="flex items-center gap-3 mb-8">
+                <span class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 font-mono font-bold text-lg">04</span>
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Langkah Kerja Pembuatan</h2>
+                    <p class="text-slate-400 text-sm">Tahapan perakitan hardware ESP32 dan pengujian firmware</p>
+                </div>
+            </div>
+
+            <div class="space-y-6 relative border-l-2 border-slate-800 ml-4 sm:ml-8 pl-6 sm:pl-8">
+                <!-- Step 1 -->
+                <div class="relative group">
+                    <div class="absolute -left-[37px] sm:-left-[45px] top-0 w-8 h-8 rounded-full bg-slate-900 border-2 border-teal-500 text-teal-400 flex items-center justify-center text-xs font-bold font-mono">
+                        1
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 border border-slate-800">
+                        <h3 class="text-lg font-bold text-slate-100 mb-2">Perakitan Wiring Hardware ESP32 & Relay 5V</h3>
+                        <p class="text-slate-400 text-sm">Menghubungkan pin VCC Relay 5V ke pin VIN (5V) ESP32, GND Relay ke GND ESP32, dan pin IN Relay ke GPIO 23 ESP32. Terminal COM dan NO Relay dihubungkan secara seri dengan jalur catu daya kipas.</p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="relative group">
+                    <div class="absolute -left-[37px] sm:-left-[45px] top-0 w-8 h-8 rounded-full bg-slate-900 border-2 border-teal-500 text-teal-400 flex items-center justify-center text-xs font-bold font-mono">
+                        2
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 border border-slate-800">
+                        <h3 class="text-lg font-bold text-slate-100 mb-2">Pemrograman Firmware di Arduino IDE</h3>
+                        <p class="text-slate-400 text-sm">Mengkonfigurasi board manager ESP32 di Arduino IDE. Menuliskan program Web Server menggunakan library <code class="text-teal-400 font-mono">&lt;WiFi.h&gt;</code> dan <code class="text-teal-400 font-mono">&lt;WebServer.h&gt;</code> untuk mengatur route saklar `/on` dan `/off`.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="relative group">
+                    <div class="absolute -left-[37px] sm:-left-[45px] top-0 w-8 h-8 rounded-full bg-slate-900 border-2 border-teal-500 text-teal-400 flex items-center justify-center text-xs font-bold font-mono">
+                        3
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 border border-slate-800">
+                        <h3 class="text-lg font-bold text-slate-100 mb-2">Konfigurasi SoftAP (WiFi Access Point ESP32)</h3>
+                        <p class="text-slate-400 text-sm">Menentukan nama Hotspot SSID (misal: <code class="text-cyan-400 font-mono">Kipas-ESP32-AP</code>) dan password. Memastikan ESP32 siap mengalokasikan IP default <code class="text-teal-400 font-mono">192.168.4.1</code> setelah di-flash.</p>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="relative group">
+                    <div class="absolute -left-[37px] sm:-left-[45px] top-0 w-8 h-8 rounded-full bg-slate-900 border-2 border-teal-500 text-teal-400 flex items-center justify-center text-xs font-bold font-mono">
+                        4
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 border border-slate-800">
+                        <h3 class="text-lg font-bold text-slate-100 mb-2">Pengujian Saklar via Smartphone Browser</h3>
+                        <p class="text-slate-400 text-sm">Menghubungkan HP ke WiFi ESP32, membuka URL <code class="text-teal-400 font-mono">http://192.168.4.1</code> di browser HP, lalu menguji tombol ON/OFF untuk memastikan Relay 5V berbunyi klik dan kipas berputar sesuai perintah.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. WIRING / GAMBAR RANGKAIAN -->
+        <section id="wiring" class="scroll-mt-28">
+            <div class="flex items-center gap-3 mb-8">
+                <span class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 font-mono font-bold text-lg">05</span>
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Wiring & Diagram Rangkaian</h2>
+                    <p class="text-slate-400 text-sm">Skema koneksi fisik ESP32 dengan Modul Relay 5V & Kipas Angin</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Visual Schematic Board -->
+                <div class="lg:col-span-7 glass-card rounded-3xl p-6 border border-slate-800">
+                    <div class="text-xs font-mono text-slate-400 mb-4 flex items-center justify-between">
+                        <span><i class="fa-solid fa-diagram-project mr-1 text-teal-400"></i> SCHEMATIC WIRING DIAGRAM</span>
+                        <span class="text-teal-400 font-bold">ESP32 DevKit v1</span>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-2xl p-6 border border-slate-800 relative overflow-x-auto min-w-[300px]">
+                        <div class="flex flex-col gap-6 items-center">
+                            
+                            <!-- Top: ESP32 Microcontroller -->
+                            <div class="w-full bg-slate-950 p-4 rounded-xl border border-teal-500/40 shadow-lg text-center relative">
+                                <span class="absolute -top-3 left-4 px-2 py-0.5 rounded bg-teal-500 text-slate-950 font-mono font-bold text-[10px]">ESP32 Dev Board (Dual-Core)</span>
+                                <div class="flex justify-around items-center pt-2 text-xs font-mono text-slate-300">
+                                    <div class="bg-amber-500/20 text-amber-300 px-3 py-1 rounded border border-amber-500/30">VIN / 5V</div>
+                                    <div class="bg-slate-800 px-3 py-1 rounded border border-slate-700">GND</div>
+                                    <div class="bg-teal-500/20 text-teal-300 px-3 py-1 rounded border border-teal-500/30">GPIO 23</div>
+                                </div>
+                            </div>
+
+                            <!-- Arrow connection -->
+                            <div class="flex justify-around w-full text-slate-500 text-lg">
+                                <i class="fa-solid fa-arrow-down-long text-amber-400"></i>
+                                <i class="fa-solid fa-arrow-down-long text-slate-400"></i>
+                                <i class="fa-solid fa-arrow-down-long text-teal-400"></i>
+                            </div>
+
+                            <!-- Bottom: Modul Relay 5V & Fan -->
+                            <div class="grid grid-cols-2 gap-4 w-full">
+                                <!-- Modul Relay 5V Pinout -->
+                                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                    <div class="text-xs font-bold text-amber-400 mb-2 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-toggle-on"></i> Modul Relay 5V
+                                    </div>
+                                    <ul class="text-[11px] font-mono text-slate-400 space-y-1.5">
+                                        <li>• VCC <i class="fa-solid fa-arrow-right text-[9px] mx-1"></i> ESP32 VIN (5V)</li>
+                                        <li>• GND <i class="fa-solid fa-arrow-right text-[9px] mx-1"></i> ESP32 GND</li>
+                                        <li>• IN <i class="fa-solid fa-arrow-right text-[9px] mx-1 text-teal-400"></i> ESP32 GPIO 23</li>
+                                    </ul>
+                                </div>
+
+                                <!-- Load Relay Terminals -->
+                                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                    <div class="text-xs font-bold text-cyan-400 mb-2 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-fan"></i> Kipas & Catu Daya
+                                    </div>
+                                    <ul class="text-[11px] font-mono text-slate-400 space-y-1.5">
+                                        <li>• COM <i class="fa-solid fa-arrow-right text-[9px] mx-1"></i> Sumber Listrik (+)</li>
+                                        <li>• NO <i class="fa-solid fa-arrow-right text-[9px] mx-1"></i> Kipas Positif (+)</li>
+                                        <li>• GND <i class="fa-solid fa-arrow-right text-[9px] mx-1"></i> Sumber Listrik (-)</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Pin Connections -->
+                <div class="lg:col-span-5 glass-card rounded-3xl p-6 border border-slate-800">
+                    <h3 class="text-base font-bold text-slate-200 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-table-list text-teal-400"></i> Pemetaan Pin Connection
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs font-mono">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400">
+                                    <th class="pb-2">Komponen</th>
+                                    <th class="pb-2">Pin Target</th>
+                                    <th class="pb-2">Pin ESP32</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/60 text-slate-300">
+                                <tr>
+                                    <td class="py-2.5 font-sans font-medium text-amber-300">Modul Relay 5V</td>
+                                    <td class="py-2.5">VCC</td>
+                                    <td class="py-2.5 text-amber-400 font-bold">VIN (5V)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 font-sans font-medium text-amber-300">Modul Relay 5V</td>
+                                    <td class="py-2.5">GND</td>
+                                    <td class="py-2.5 text-slate-400">GND</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 font-sans font-medium text-amber-300">Modul Relay 5V</td>
+                                    <td class="py-2.5">IN (Signal)</td>
+                                    <td class="py-2.5 text-teal-400 font-bold">GPIO 23</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 font-sans font-medium text-cyan-300">Terminal Relay</td>
+                                    <td class="py-2.5">COM (Common)</td>
+                                    <td class="py-2.5 text-slate-400">Positif Power External</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 font-sans font-medium text-cyan-300">Terminal Relay</td>
+                                    <td class="py-2.5">NO (Normally Open)</td>
+                                    <td class="py-2.5 text-slate-400">Kabel Positif Kipas</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. KODE PROGRAM ESP32 -->
+        <section id="kode" class="scroll-mt-28">
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 font-mono font-bold text-lg">06</span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Kode Program ESP32</h2>
+                        <p class="text-slate-400 text-sm">Source code C++ Arduino IDE (WiFi Access Point & WebServer.h)</p>
+                    </div>
+                </div>
+                <button id="copy-code-btn" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-teal-500/20">
+                    <i class="fa-regular fa-copy"></i> Salin Kode
+                </button>
+            </div>
+
+            <div class="glass-card rounded-3xl overflow-hidden border border-slate-800">
+                <div class="bg-slate-900 px-6 py-3 border-b border-slate-800 flex items-center justify-between text-xs font-mono text-slate-400">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-red-500/80 inline-block"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-500/80 inline-block"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
+                        <span class="ml-2">ESP32_Fan_WebServer.ino</span>
+                    </div>
+                    <span>Arduino C++ (ESP32)</span>
+                </div>
+                
+                <pre class="p-6 overflow-x-auto text-xs sm:text-sm font-mono text-slate-300 leading-relaxed max-h-[500px]"><code id="code-block" class="language-cpp">/*
+ * PROJEK KIPAS ANGIN IOT KONTROL MANUAL VIA WIFI
+ * Mikrokontroler : ESP32 Dev Board
+ * Actuator       : Modul Relay 5V (1-Channel) + Kipas DC/AC
+ * Fitur          : WiFi Access Point (SoftAP) + WebServer HTTP
+ */
+
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+
+// Konfigurasi SoftAP Hotspot ESP32
+const char *ssid = "Kipas-ESP32-AP";
+const char *password = "12345678";
+
+// Pinout ESP32 ke Relay 5V
+#define RELAY_PIN 23 // GPIO 23
+
+WebServer server(80);
+
+// Status Relay (Active LOW)
+bool relayState = false;
+
+// Halaman HTML Controller pada ESP32
+String getHTMLPage() {
+  String html = "&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;";
+  html += "&lt;meta name='viewport' content='width=device-width, initial-scale=1.0'&gt;";
+  html += "&lt;title&gt;ESP32 Kipas Controller&lt;/title&gt;";
+  html += "&lt;style&gt;";
+  html += "body { font-family: sans-serif; text-align: center; background: #0f172a; color: #fff; padding: 20px; }";
+  html += ".btn { display: block; width: 80%; max-width: 300px; margin: 15px auto; padding: 15px; border-radius: 12px; font-weight: bold; text-decoration: none; font-size: 18px; }";
+  html += ".btn-on { background: #14b8a6; color: #0f172a; }";
+  html += ".btn-off { background: #ef4444; color: #fff; }";
+  html += ".status { font-size: 20px; margin: 20px 0; font-weight: bold; }";
+  html += "&lt;/style&gt;&lt;/head&gt;&lt;body&gt;";
+  html += "&lt;h2&gt;ESP32 SMART FAN CONTROLLER&lt;/h2&gt;";
+  html += "&lt;p&gt;Kontrol Relay 5V Manual via WiFi&lt;/p&gt;";
+  
+  if (relayState) {
+    html += "&lt;div class='status' style='color:#14b8a6;'&gt;STATUS KIPAS: MENYALA (ON)&lt;/div&gt;";
+  } else {
+    html += "&lt;div class='status' style='color:#ef4444;'&gt;STATUS KIPAS: MATI (OFF)&lt;/div&gt;";
+  }
+  
+  html += "&lt;a href='/on' class='btn btn-on'&gt;NYALAKAN KIPAS (ON)&lt;/a&gt;";
+  html += "&lt;a href='/off' class='btn btn-off'&gt;MATIKAN KIPAS (OFF)&lt;/a&gt;";
+  html += "&lt;/body&gt;&lt;/html&gt;";
+  return html;
+}
+
+void handleRoot() {
+  server.send(200, "text/html", getHTMLPage());
+}
+
+void handleFanOn() {
+  relayState = true;
+  digitalWrite(RELAY_PIN, LOW); // Active LOW: Relay 5V Menyala
+  Serial.println("Kipas Diaktifkan (ON)");
+  server.send(200, "text/html", getHTMLPage());
+}
+
+void handleFanOff() {
+  relayState = false;
+  digitalWrite(RELAY_PIN, HIGH); // Active LOW: Relay 5V Mati
+  Serial.println("Kipas Dimatikan (OFF)");
+  server.send(200, "text/html", getHTMLPage());
+}
+
+void setup() {
+  Serial.begin(115200);
+  
+  // Inisialisasi Pin Relay
+  pinMode(RELAY_PIN, OUTPUT);
+  digitalWrite(RELAY_PIN, HIGH); // Inisialisasi Relay OFF (Active LOW)
+
+  // Memulai WiFi Access Point ESP32
+  WiFi.softAP(ssid, password);
+  IPAddress IP = WiFi.softAPIP();
+  
+  Serial.println("\n--- ESP32 Web Server Kipas Started ---");
+  Serial.print("SSID WiFi  : "); Serial.println(ssid);
+  Serial.print("IP Address : "); Serial.println(IP); // IP default: 192.168.4.1
+
+  // Set HTTP Routes
+  server.on("/", handleRoot);
+  server.on("/on", handleFanOn);
+  server.on("/off", handleFanOff);
+
+  server.begin();
+  Serial.println("Web Server HTTP Aktif!");
+}
+
+void loop() {
+  server.handleClient();
+}</code></pre>
+            </div>
+        </section>
+
+         
+<!-- 7. NAMA ANGGOTA KELOMPOK -->
+<section id="tim" class="scroll-mt-28">
+    <div class="flex items-center gap-3 mb-8">
+        <span class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 font-mono font-bold text-lg">07</span>
+        <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Nama Anggota Kelompok</h2>
+            <p class="text-slate-400 text-sm">Tim pengembang dibalik perancangan sistem ESP32 & Relay 5V</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Anggota 1 -->
+        <div class="glass-card rounded-2xl p-6 text-center border border-slate-800 hover:border-teal-500/50 transition">
+            <img src="https://placehold.co/150x150/1e293b/0d9488?text=Ketua" alt="Anggota 1" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-teal-500/50 object-cover">
+            <h3 class="font-bold text-slate-100 text-base">Muhammad Ulil Fahmi</h3>
+            <p class="text-teal-400 text-xs font-mono font-semibold mb-2">Project Leader/Ketua</p>
+            
+            <div class="flex justify-center gap-3 text-slate-400 text-sm">
+                <a href="#" class="hover:text-teal-400"><i class="fa-brands fa-github"></i></a>
+                <a href="#" class="hover:text-teal-400"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+
+        <!-- Anggota 2 -->
+        <div class="glass-card rounded-2xl p-6 text-center border border-slate-800 hover:border-teal-500/50 transition">
+            <img src="https://placehold.co/150x150/1e293b/06b6d4?text=Anggota+2" alt="Anggota 2" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-cyan-500/50 object-cover">
+            <h3 class="font-bold text-slate-100 text-base">Andrean Wedha Purnama</h3>
+            <p class="text-cyan-400 text-xs font-mono font-semibold mb-2">Anggota</p>
+
+            <div class="flex justify-center gap-3 text-slate-400 text-sm">
+                <a href="#" class="hover:text-cyan-400"><i class="fa-brands fa-github"></i></a>
+                <a href="#" class="hover:text-cyan-400"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+
+        <!-- Anggota 3 -->
+        <div class="glass-card rounded-2xl p-6 text-center border border-slate-800 hover:border-teal-500/50 transition">
+            <img src="https://placehold.co/150x150/1e293b/f59e0b?text=Anggota+3" alt="Anggota 3" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-amber-500/50 object-cover">
+            <h3 class="font-bold text-slate-100 text-base">Khoirul Anwar</h3>
+            <p class="text-amber-400 text-xs font-mono font-semibold mb-2">Anggota</p>
+        
+            <div class="flex justify-center gap-3 text-slate-400 text-sm">
+                <a href="#" class="hover:text-amber-400"><i class="fa-brands fa-github"></i></a>
+                <a href="#" class="hover:text-amber-400"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+
+        <!-- Anggota 4 -->
+        <div class="glass-card rounded-2xl p-6 text-center border border-slate-800 hover:border-teal-500/50 transition">
+            <img src="https://placehold.co/150x150/1e293b/8b5cf6?text=Anggota+4" alt="Anggota 4" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-indigo-500/50 object-cover">
+            <h3 class="font-bold text-slate-100 text-base">Jehan Alma Fadillah</h3>
+            <p class="text-indigo-400 text-xs font-mono font-semibold mb-2">Anggota</p>
+            <div class="flex justify-center gap-3 text-slate-400 text-sm">
+                <a href="#" class="hover:text-indigo-400"><i class="fa-brands fa-github"></i></a>
+                <a href="#" class="hover:text-indigo-400"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+
+        <!-- Anggota 5 -->
+        <div class="glass-card rounded-2xl p-6 text-center border border-slate-800 hover:border-teal-500/50 transition">
+            <img src="https://placehold.co/150x150/1e293b/10b981?text=Anggota+5" alt="Anggota 5" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-emerald-500/50 object-cover">
+            <h3 class="font-bold text-slate-100 text-base">Alia Nurma Putri</h3>
+            <p class="text-emerald-400 text-xs font-mono font-semibold mb-2">Anggota</p>
+            
+            <div class="flex justify-center gap-3 text-slate-400 text-sm">
+                <a href="#" class="hover:text-emerald-400"><i class="fa-brands fa-github"></i></a>
+                <a href="#" class="hover:text-emerald-400"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+
+        <!-- Anggota 6 -->
+        <div class="glass-card rounded-2xl p-6 text-center border border-slate-800 hover:border-teal-500/50 transition">
+            <img src="https://placehold.co/150x150/1e293b/ec4899?text=Anggota+6" alt="Anggota 6" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-pink-500/50 object-cover">
+            <h3 class="font-bold text-slate-100 text-base">Kholip Latul Kotifah</h3>
+            <p class="text-pink-400 text-xs font-mono font-semibold mb-2">Anggota</p>
+            
+            <div class="flex justify-center gap-3 text-slate-400 text-sm">
+                <a href="#" class="hover:text-pink-400"><i class="fa-brands fa-github"></i></a>
+                <a href="#" class="hover:text-pink-400"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+        </section>
+        <!-- 8. HASIL PROJEK (GAMBAR DAN VIDEO) -->
+<section id="hasil" class="scroll-mt-28">
+    <div class="flex items-center gap-3 mb-8">
+        <span class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 font-mono font-bold text-lg">08</span>
+        <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Hasil Projek (Gambar & Video)</h2>
+            <p class="text-slate-400 text-sm">Dokumentasi rangkaian utuh dan pengujian saklar HP</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+
+        <!-- Video Dokumentasi -->
+        <div class="glass-card rounded-3xl p-6 border border-slate-800 flex flex-col">
+            <h3 class="text-base font-bold text-slate-200 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-circle-play text-teal-400"></i> Video Pengujian Saklar WiFi HP
+            </h3>
+            <div class="relative aspect-video rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden group">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/60 to-transparent flex flex-col items-center justify-center p-4 text-center">
+                    <video controls preload="metadata" class="w-full h-full object-cover">
+        <source src="videohasil2.mp4" type="video/mp4">
+        Browser kamu tidak mendukung video.
+    </video>
+    <div class="absolute bottom-0 inset-x-0 p-3 bg-slate-950/80 text-xs font-mono text-slate-300">
+                    Video Pengujian Nyala-Mati
+                </div>
+                    
+                    
+                </div>
+            </div>
+        </div>
+
+        <!-- Foto Rangkaian Utuh -->
+        <div class="glass-card rounded-3xl p-6 border border-slate-800 flex flex-col">
+            <h3 class="text-base font-bold text-slate-200 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-image text-cyan-400"></i> Foto Rangkaian Utuh
+            </h3>
+            <div class="relative aspect-video rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 group">
+                <img src="rangkaiankps.jpeg"
+                     alt="Foto rangkaian utuh ESP32, Relay 5V, dan kipas"
+                     class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                <div class="absolute bottom-0 inset-x-0 p-3 bg-slate-950/80 text-xs font-mono text-slate-300">
+                    Rangkaian lengkap ESP32 + Relay 5V + Kipas
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+        
+                
+            
+
+                
+                    
+                    
+
+                   
+                
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-10 px-4 mt-20">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-fan text-teal-400"></i>
+                <span class="font-bold text-slate-300">Projek IoT Kipas ESP32 & Relay 5V</span> &copy; 2026.
+            </div>
+            <div class="flex gap-6 font-mono text-[11px]">
+                <span>ESP32 Microcontroller</span>
+                <span>•</span>
+                <span>Modul Relay 5V</span>
+                <span>•</span>
+                <span>SoftAP WebServer</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC FOR PHONE CONTROLLER & SIMULATION -->
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Copy Code Functionality
+        const copyBtn = document.getElementById('copy-code-btn');
+        const codeBlock = document.getElementById('code-block');
+
+        copyBtn.addEventListener('click', () => {
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = codeBlock.innerText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            copyBtn.innerHTML = `<i class="fa-solid fa-check"></i> Tersalin!`;
+            copyBtn.classList.replace('bg-teal-500', 'bg-emerald-500');
+
+            setTimeout(() => {
+                copyBtn.innerHTML = `<i class="fa-regular fa-copy"></i> Salin Kode`;
+                copyBtn.classList.replace('bg-emerald-500', 'bg-teal-500');
+            }, 2000);
+        });
+
+        // Interactive Fan & Phone Controller Logic
+        const fanIcon = document.getElementById('fan-icon');
+        const fanStatusText = document.getElementById('fan-status-text');
+        const relayIndicator = document.getElementById('relay-indicator');
+        const phoneBtnOn = document.getElementById('phone-btn-on');
+        const phoneBtnOff = document.getElementById('phone-btn-off');
+
+        function setFanState(isOn) {
+            if (isOn) {
+                fanIcon.classList.remove('text-slate-700');
+                fanIcon.classList.add('text-teal-400', 'animate-spin-fast');
+                fanStatusText.textContent = "KIPAS: MENYALA (ON)";
+                fanStatusText.className = "font-mono text-xs font-bold text-teal-400 uppercase tracking-widest";
+                relayIndicator.textContent = "Relay 5V: Terhubung (GPIO23 -> LOW)";
+                relayIndicator.className = "text-[11px] font-mono text-teal-300 font-semibold mt-1";
+
+                phoneBtnOn.className = "w-full py-2.5 rounded-xl bg-teal-500 text-slate-950 font-mono text-xs font-bold transition flex items-center justify-center gap-2 border border-teal-400 shadow-lg shadow-teal-500/20";
+                phoneBtnOff.className = "w-full py-2.5 rounded-xl bg-slate-900 text-slate-400 font-mono text-xs font-bold transition flex items-center justify-center gap-2 border border-slate-800 hover:text-white";
+            } else {
+                fanIcon.classList.remove('text-teal-400', 'animate-spin-fast');
+                fanIcon.classList.add('text-slate-700');
+                fanStatusText.textContent = "KIPAS: MATI (OFF)";
+                fanStatusText.className = "font-mono text-xs font-bold text-slate-400 uppercase tracking-widest";
+                relayIndicator.textContent = "Relay 5V: Terputus (GPIO23 -> HIGH)";
+                relayIndicator.className = "text-[11px] font-mono text-slate-500 mt-1";
+
+                phoneBtnOn.className = "w-full py-2.5 rounded-xl bg-slate-900 text-slate-400 font-mono text-xs font-bold transition flex items-center justify-center gap-2 border border-slate-800 hover:text-white";
+                phoneBtnOff.className = "w-full py-2.5 rounded-xl bg-red-500/20 text-red-400 font-mono text-xs font-bold transition flex items-center justify-center gap-2 border border-red-500/40";
+            }
+        }
+
+        phoneBtnOn.addEventListener('click', () => setFanState(true));
+        phoneBtnOff.addEventListener('click', () => setFanState(false));
+
+        // Default OFF state
+        setFanState(false);
+    </script>
+</body>
+</html>
